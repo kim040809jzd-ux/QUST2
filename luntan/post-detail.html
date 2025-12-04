@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>帖子详情 - 清宜大学论坛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Source Han Serif SC', '思源宋体', serif;
+            background-color: #FFFFFF;
+            color: #1C1C1E;
+            line-height: 1.5;
+            padding-bottom: calc(80px + env(safe-area-inset-bottom));
+            -webkit-overflow-scrolling: touch;
+            overflow-x: hidden;
+        }
+
+        /* 顶部导航栏 - 半透明玻璃态 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 999;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-left {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-left:active {
+            opacity: 0.6;
+        }
+
+        .nav-title {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            font-size: 17px;
+            color: #1C1C1E;
+            letter-spacing: -0.41px;
+        }
+
+        .nav-right {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-right:active {
+            opacity: 0.6;
+        }
+
+        /* 帖子信息区 */
+        .post-info {
+            padding: 20px 16px;
+            background: #FFFFFF;
+            margin-top: 60px;
+        }
+
+        .post-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 16px;
+            line-height: 1.4;
+            text-align: left;
+            letter-spacing: -0.5px;
+        }
+
+        .post-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #8E8E93;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .post-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .post-tag {
+            padding: 4px 10px;
+            background: rgba(0, 122, 255, 0.1);
+            color: #007AFF;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .post-stats {
+            font-size: 12px;
+            color: #8E8E93;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .post-stats svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .hot-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(255, 149, 0, 0.1);
+            color: #FF9500;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .hot-badge svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* 帖子正文 */
+        .post-content {
+            padding: 20px 16px;
+            background: #F6F6F7;
+            font-size: 15px;
+            color: #1C1C1E;
+            line-height: 1.6;
+        }
+
+        .expand-link {
+            color: #007AFF;
+            font-size: 15px;
+            margin-top: 12px;
+            display: inline-block;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .expand-link:active {
+            opacity: 0.6;
+        }
+
+        /* 评论区标题 */
+        .comment-header {
+            padding: 16px;
+            background: #FFFFFF;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .comment-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1C1C1E;
+            letter-spacing: -0.41px;
+        }
+
+        .sort-options {
+            display: flex;
+            gap: 20px;
+            font-size: 15px;
+        }
+
+        .sort-option {
+            color: #8E8E93;
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .sort-option.active {
+            color: #007AFF;
+        }
+
+        .sort-option.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #007AFF;
+            border-radius: 1px;
+        }
+
+        /* 评论列表 - 气泡式卡片 */
+        .comment-list {
+            background: #F6F6F7;
+            padding: 8px 0;
+        }
+
+        .comment-item {
+            margin: 8px 16px;
+            padding: 16px;
+            background: #FFFFFF;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment-item.highlight {
+            background: rgba(255, 149, 0, 0.05);
+            border: 0.5px solid rgba(255, 149, 0, 0.2);
+        }
+
+        .comment-item.controversial {
+            background: rgba(255, 149, 0, 0.05);
+        }
+
+        .comment-header-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .comment-user-info {
+            flex: 1;
+        }
+
+        .comment-username {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 4px;
+            letter-spacing: -0.24px;
+        }
+
+        .comment-time {
+            font-size: 13px;
+            color: #8E8E93;
+        }
+
+        .comment-floor {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 13px;
+            color: #C7C7CC;
+            font-weight: 500;
+        }
+
+        .comment-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255, 149, 0, 0.1);
+            color: #FF9500;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .comment-text {
+            font-size: 15px;
+            color: #1C1C1E;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            word-break: break-word;
+            letter-spacing: -0.24px;
+        }
+
+        .comment-text .highlight-keyword {
+            color: #007AFF;
+            font-weight: 500;
+        }
+
+        .comment-quote {
+            background: #F6F6F7;
+            border-left: 3px solid #C7C7CC;
+            padding: 10px 14px;
+            margin: 12px 0;
+            font-size: 14px;
+            color: #8E8E93;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .comment-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 0.5px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #8E8E93;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .action-btn:active {
+            opacity: 0.6;
+        }
+
+        .action-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .action-btn.report {
+            font-size: 12px;
+            margin-left: auto;
+        }
+
+        /* 加载更多 */
+        .load-more {
+            text-align: center;
+            padding: 20px;
+            color: #007AFF;
+            font-size: 15px;
+            cursor: pointer;
+            background: #F6F6F7;
+            font-weight: 500;
+        }
+
+        .load-more:active {
+            opacity: 0.6;
+        }
+
+        /* 底部输入栏 - 半透明 */
+        .bottom-input {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-top: 0.5px solid rgba(0, 0, 0, 0.1);
+            padding: 10px 16px;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .emoji-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #8E8E93;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .emoji-btn:active {
+            opacity: 0.6;
+        }
+
+        .emoji-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .input-box {
+            flex: 1;
+            background: #F6F6F7;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 15px;
+            color: #1C1C1E;
+            outline: none;
+            font-family: 'Noto Serif SC', 'Source Han Serif SC', '思源宋体', serif;
+        }
+
+        .input-box::placeholder {
+            color: #8E8E93;
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: #007AFF;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .send-btn:active {
+            background: #0051D5;
+            transform: scale(0.95);
+        }
+
+        .send-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* 头像弹窗 */
+        .avatar-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .avatar-modal.show {
+            display: flex;
+        }
+
+        .avatar-modal-content {
+            position: relative;
+            animation: scaleIn 0.2s ease-out;
+        }
+
+        .avatar-modal img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .avatar-modal-close {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .avatar-modal-close svg {
+            width: 18px;
+            height: 18px;
+            stroke: #1C1C1E;
+            stroke-width: 2;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* iOS 滑动返回手势阴影效果 */
+        body {
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-nav">
+        <div class="nav-left" onclick="history.back()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+        </div>
+        <div class="nav-title">讨论</div>
+        <div class="nav-right">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 帖子信息区 -->
+    <div class="post-info">
+        <div class="post-title">生科院陈 XX 作弊的事不了了之了<span class="hot-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C12.33 3.23 10.91 4.08 10 5.42C8.87 7.07 8.24 9.21 8.5 11.34C7.28 11.7 6.29 12.69 6.07 13.92C5.72 16.05 6.6 18.26 8.14 19.5C9.68 20.74 11.69 20.95 13.14 20.5C14.59 20.05 15.78 19.11 16.36 17.85C17.31 17.1 18 16.13 18.4 15C18.8 13.87 18.9 12.65 18.66 11.5C18.5 10.85 18.2 10.25 17.66 11.2Z"/>
+            </svg>
+            热门
+        </span></div>
+        <div class="post-meta">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user1" alt="头像" class="post-avatar" onclick="showAvatarModal(this.src)">
+            <span>林雨晴</span>
+            <span class="post-tag">生科讨论区</span>
+            <span class="post-stats">12分钟前 · 
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                3.2k
+            </span>
+        </div>
+    </div>
+
+    <!-- 帖子正文 -->
+    <div class="post-content">
+        论坛里果然多了许多帖子，其中一篇热帖标题是"生科院陈 XX 作弊的事不了了之了"，郑雨点进去查看留言……
+        <span class="expand-link" onclick="expandContent()">展开全文 ></span>
+    </div>
+
+    <!-- 评论区标题 -->
+    <div class="comment-header">
+        <div class="comment-title">全部评论（14）</div>
+        <div class="sort-options">
+            <span class="sort-option active" onclick="switchSort('hot')">最热</span>
+            <span class="sort-option" onclick="switchSort('new')">最新</span>
+        </div>
+    </div>
+
+    <!-- 评论列表 -->
+    <div class="comment-list">
+        <!-- 评论 1 -->
+        <div class="comment-item">
+            <div class="comment-floor">1F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment1" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">张明轩</div>
+                    <div class="comment-time">5分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                GPA 排名都出来了，他竟然没有被取消成绩……
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 2 -->
+        <div class="comment-item">
+            <div class="comment-floor">2F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment2" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">王思远</div>
+                    <div class="comment-time">6分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                因为成绩好所以就算作弊也选择包庇？
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 3 -->
+        <div class="comment-item">
+            <div class="comment-floor">3F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment3" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">陈浩然</div>
+                    <div class="comment-time">7分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                发生什么了？我错过了什么？
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 4 -->
+        <div class="comment-item">
+            <div class="comment-floor">4F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment4" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">李佳音<span class="comment-badge">热议</span></div>
+                    <div class="comment-time">8分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                给楼上科普，生科 1 班一男的考试作弊被当场抓住，学院压根没处理，现在成绩出来了人家年级第一。
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 5 -->
+        <div class="comment-item">
+            <div class="comment-floor">5F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment5" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">赵文博</div>
+                    <div class="comment-time">9分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                我去…震惊了
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 6 -->
+        <div class="comment-item">
+            <div class="comment-floor">6F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment6" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">刘诗涵</div>
+                    <div class="comment-time">10分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                😅 我也想当年级第一，反正会作弊就行
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 7 -->
+        <div class="comment-item">
+            <div class="comment-floor">7F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment7" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">周子墨</div>
+                    <div class="comment-time">11分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                CYZ？这人我知道，之前成绩不是一直都很好吗？他作弊？
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 8 -->
+        <div class="comment-item">
+            <div class="comment-floor">8F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment8" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">吴雨桐</div>
+                    <div class="comment-time">12分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                谁知道以前的成绩怎么来的
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 9 -->
+        <div class="comment-item">
+            <div class="comment-floor">9F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment9" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">郑雨</div>
+                    <div class="comment-time">13分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                他本来水平就不怎么样吧，拿过的奖都很水，而且之前在 cxl 实验室 就一直没做出什么成果……
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 10 -->
+        <div class="comment-item">
+            <div class="comment-floor">10F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment10" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">孙逸飞</div>
+                    <div class="comment-time">14分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                cyz，cxl，哪位兄弟帮忙解码一下
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 11 -->
+        <div class="comment-item">
+            <div class="comment-floor">11F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment11" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">马晓晨</div>
+                    <div class="comment-time">15分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                同考场的在这里，他说是别人扔给他的。
+            </div>
+            <div class="comment-quote">
+                来源不详，请谨慎吃瓜
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 12 -->
+        <div class="comment-item">
+            <div class="comment-floor">12F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment12" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">黄子涵</div>
+                    <div class="comment-time">16分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                哈哈哈现在还有人撒这么蹩脚的谎吗？我宁愿去买保健品也不信
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 13 -->
+        <div class="comment-item">
+            <div class="comment-floor">13F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment13" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">匿名13<span class="comment-badge">争议</span></div>
+                    <div class="comment-time">17分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                听说这个留级生还给任课老师送过红包，本身就不是什么好人。
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+
+        <!-- 评论 14 -->
+        <div class="comment-item">
+            <div class="comment-floor">14F</div>
+            <div class="comment-header-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=comment14" alt="头像" class="comment-avatar" onclick="showAvatarModal(this.src)">
+                <div class="comment-user-info">
+                    <div class="comment-username">徐若曦</div>
+                    <div class="comment-time">18分钟前</div>
+                </div>
+            </div>
+            <div class="comment-text">
+                难怪总是看到他和老师一起吃饭
+            </div>
+            <div class="comment-actions">
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10v12l5-3 5 3V10M7 10l5-7 5 7M7 10h10"/>
+                    </svg>
+                    点赞
+                </button>
+                <button class="action-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    回复
+                </button>
+                <button class="action-btn report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    举报
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载更多 -->
+    <div class="load-more" onclick="loadMore()">
+        查看更多评论 ▾
+    </div>
+
+    <!-- 底部输入栏 -->
+    <div class="bottom-input">
+        <div class="emoji-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+            </svg>
+        </div>
+        <input type="text" class="input-box" placeholder="发表评论……">
+        <button class="send-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- 头像弹窗 -->
+    <div class="avatar-modal" id="avatarModal" onclick="closeAvatarModal(event)">
+        <div class="avatar-modal-content" onclick="event.stopPropagation()">
+            <div class="avatar-modal-close" onclick="closeAvatarModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </div>
+            <img id="avatarModalImg" src="" alt="头像">
+        </div>
+    </div>
+
+    <script>
+        // 展开全文
+        function expandContent() {
+            const content = document.querySelector('.post-content');
+            content.innerHTML = `论坛里果然多了许多帖子，其中一篇热帖标题是"生科院陈 XX 作弊的事不了了之了"，郑雨点进去查看留言，发现下面已经有很多人在讨论这件事。有人质疑学院的处理方式，有人爆料更多细节，还有人直接表示不满。整个评论区充满了各种声音，有愤怒的，有质疑的，也有看热闹的。郑雨仔细阅读着每一条评论，试图从中找出更多关于这件事的信息。`;
+        }
+
+        // 切换排序
+        function switchSort(type) {
+            const options = document.querySelectorAll('.sort-option');
+            options.forEach(opt => opt.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 加载更多评论
+        function loadMore() {
+            const loadMoreBtn = document.querySelector('.load-more');
+            loadMoreBtn.textContent = '加载中...';
+            setTimeout(() => {
+                loadMoreBtn.textContent = '没有更多评论了';
+                loadMoreBtn.style.color = '#8E8E93';
+            }, 1000);
+        }
+
+        // 发送评论
+        document.querySelector('.send-btn').addEventListener('click', function() {
+            const input = document.querySelector('.input-box');
+            const text = input.value.trim();
+            if (text) {
+                alert('评论已发送：' + text);
+                input.value = '';
+            }
+        });
+
+        // 回车发送
+        document.querySelector('.input-box').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.querySelector('.send-btn').click();
+            }
+        });
+
+        // 显示头像弹窗
+        function showAvatarModal(src) {
+            const modal = document.getElementById('avatarModal');
+            const img = document.getElementById('avatarModalImg');
+            img.src = src;
+            modal.classList.add('show');
+        }
+
+        // 关闭头像弹窗
+        function closeAvatarModal(event) {
+            if (event && event.target === event.currentTarget) {
+                document.getElementById('avatarModal').classList.remove('show');
+            } else {
+                document.getElementById('avatarModal').classList.remove('show');
+            }
+        }
+
+    </script>
+</body>
+</html>
